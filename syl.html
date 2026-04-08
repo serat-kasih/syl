@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sylvester's Ocean Journal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Quicksand:wght@400;600&family=Special+Elite&display=swap" rel="stylesheet">
+    
+    <style>
+        :root { --navy: #1a2a6c; --ocean: #0052D4; --sky: #92effd; --sand: #f5e6ca; --white: #ffffff; }
+        body { background-color: #f0f4f8; font-family: 'Quicksand', sans-serif; margin: 0; display: flex; flex-direction: column; align-items: center; color: #2c3e50; padding-bottom: 100px; overflow-x: hidden; }
+        
+        h1 { font-family: 'Bungee', cursive; font-size: 2rem; color: var(--navy); margin: 20px 0 5px 0; text-shadow: 2px 2px var(--sky); }
+        .sub-title { font-size: 0.85rem; color: #7f8c8d; font-weight: 600; margin-bottom: 15px; background: white; padding: 5px 15px; border-radius: 10px; border: 2px solid var(--ocean); }
+        
+        #garden-area { 
+            position: relative; width: 92vw; height: 320px; max-width: 500px; 
+            background: linear-gradient(to bottom, #92effd, #4389a2);
+            border-radius: 20px; border: 8px solid var(--navy); box-shadow: 0 10px 30px rgba(0,0,0,0.15); 
+            overflow: hidden; touch-action: none; 
+        }
+        
+        #garden-area::after {
+            content: ""; position: absolute; bottom: 0; width: 200%; height: 20px;
+            background: rgba(255,255,255,0.2); border-radius: 40%; animation: wave 5s linear infinite;
+        }
+        @keyframes wave { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+        .planted-item { position: absolute; transform: translate(-50%, -50%); pointer-events: none; animation: sink 0.6s ease-out; width: 65px; filter: drop-shadow(2px 2px 2px rgba(0,0,0,0.2)); }
+        @keyframes sink { 0% { transform: translate(-50%, -150%) rotate(20deg); opacity: 0; } 100% { transform: translate(-50%, -50%) rotate(0deg); opacity: 1; } }
+
+        .drawing-panel { background: white; padding: 15px; border-radius: 20px; width: 85%; max-width: 320px; text-align: center; box-shadow: 0 8px 20px rgba(0,0,0,0.1); margin-top: 15px; border-top: 5px solid var(--ocean); }
+        #drawCanvas { background: #fff; border: 2px dashed var(--ocean); border-radius: 10px; touch-action: none; width: 220px; height: 180px; }
+        
+        .palette { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0; }
+        .color-btn { height: 42px; border-radius: 8px; border: 2px solid #ddd; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 8px; font-weight: bold; color: white; text-shadow: 1px 1px 1px rgba(0,0,0,0.5); }
+        .color-btn.active { transform: scale(1.1); border-color: var(--navy); box-shadow: 0 0 10px var(--sky); }
+
+        button { width: 100%; padding: 12px; border-radius: 10px; border: none; font-weight: 700; cursor: pointer; transition: 0.2s; font-family: 'Bungee'; }
+        #plant-btn { background: var(--navy); color: white; margin-top: 8px; font-size: 0.9rem; letter-spacing: 1px; }
+
+        .month-section { width: 90%; max-width: 600px; margin-top: 25px; background: white; padding: 20px; border-radius: 15px; border-left: 8px solid var(--navy); box-shadow: 5px 5px 0px var(--sky); }
+        .month-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #eee; padding-bottom: 10px; margin-bottom: 15px; }
+        .month-title { font-family: 'Bungee'; font-size: 1.1rem; color: var(--navy); }
+        
+        .stats-box { background: #f8fbff; padding: 12px; border-radius: 10px; margin-bottom: 15px; font-size: 0.8rem; border: 1px solid var(--sky); }
+        .stat-line { display: inline-block; margin-right: 8px; padding: 3px 10px; border-radius: 5px; background: var(--navy); color: white; margin-bottom: 4px; }
+        .stat-msg { font-style: normal; color: #2c3e50; margin-top: 12px; font-family: 'Special Elite', cursive; font-size: 1.1rem; line-height: 1.4; border-left: 3px solid var(--ocean); padding-left: 10px; }
+
+        .flower-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .flower-card { background: var(--sand); padding: 5px; border-radius: 10px; text-align: center; }
+        .flower-card img { width: 100%; border-radius: 5px; background: white; }
+
+        #bird-pop { 
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0);
+            background: white; padding: 25px; border-radius: 15px; box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            z-index: 1000; text-align: center; width: 75%; max-width: 260px; border: 4px solid var(--navy); transition: 0.4s;
+        }
+        #bird-pop.show { transform: translate(-50%, -50%) scale(1); }
+    </style>
+</head>
+<body>
+
+<h1>Sylvester's Sea</h1>
+<div class="sub-title" id="header-status">Berlayar: 1 April 2026</div>
+
+<div id="garden-area"></div>
+
+<div class="drawing-panel">
+    <canvas id="drawCanvas" width="220" height="180"></canvas>
+    <div class="palette">
+        <div class="color-btn active" style="background: #0052D4;" onclick="changeColor('#0052D4', 'Santai', this)">BLUE <span>Santai</span></div>
+        <div class="color-btn" style="background: #e74c3c;" onclick="changeColor('#e74c3c', 'Marah', this)">RED <span>Marah</span></div>
+        <div class="color-btn" style="background: #e67e22;" onclick="changeColor('#e67e22', 'Gelisah', this)">ORNG <span>Gelisah</span></div>
+        <div class="color-btn" style="background: #34495e;" onclick="changeColor('#34495e', 'Sepi', this)">NAVY <span>Sepi</span></div>
+        <div class="color-btn" style="background: #95a5a6;" onclick="changeColor('#95a5a6', 'Bosan', this)">GREY <span>Bosan</span></div>
+        <div class="color-btn" style="background: #7f8c8d;" onclick="changeColor('#7f8c8d', 'Bingung', this)">DARK <span>Bingung</span></div>
+        <div class="color-btn" style="background: #8e44ad;" onclick="changeColor('#8e44ad', 'Sedih', this)">PURP <span>Sedih</span></div>
+        <div class="color-btn" style="background: #ffffff; color: #333;" onclick="changeColor('#ffffff', 'Semangat', this)">WHT <span>Semangat</span></div>
+    </div>
+    <button onclick="clearCanvas()" style="font-size: 11px; background: #eee; color: #666; font-family: sans-serif; height: 30px; line-height: 5px; margin-bottom: 5px;">Hapus Gambar</button>
+    <button id="plant-btn" onclick="prepare()">LEMPARKAN KE LAUT! ⚓</button>
+</div>
+
+<div id="journal-container" style="width: 100%; display: flex; flex-direction: column; align-items: center;"></div>
+
+<div id="bird-pop">
+    <div style="font-size: 40px;" id="pop-emoji">⚓⛵</div>
+    <p id="pop-text" style="font-size: 0.95rem; font-weight: 600; color: #1a2a6c; margin: 15px 0;"></p>
+    <button onclick="closePop()" style="background: var(--navy); color: white; padding: 10px; border-radius: 10px;">SIAP, KAPTEN! 🫡</button>
+</div>
+
+<script>
+    const canvas = document.getElementById('drawCanvas');
+    const ctx = canvas.getContext('2d');
+    const garden = document.getElementById('garden-area');
+    const birdPop = document.getElementById('bird-pop');
+    
+    let isDrawing = false, currentColor = '#0052D4', currentEmotion = 'Santai', isReady = false;
+    let journalData = JSON.parse(localStorage.getItem('sylvesterSea_v3')) || [];
+    const monthNames = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+
+    const messageLib = {
+        Santai: [
+            "Hidup itu kayak mancing, kalau nggak dapet ikan ya dapet hikmah.",
+            "Rezeki nggak akan tertukar, kayak ikan yang udah nyangkut di kail.",
+            "Santai dulu kayak di pantai, meskipun kerjaan numpuk kayak terumbu karang.",
+            "Angin nggak bisa diatur, tapi layar bisa kita puter. Selow bos.",
+            "Chill dulu, Capt. Ikan hiu aja kalau capek berhenti ngejar mangsa."
+        ],
+        Marah: [
+            "Lagi pengen nabrak karang? Ingat, biaya cat kapal mahal, Capt!",
+            "Emosi meledak? Mending pakai buat masak air biar dapet kopi.",
+            "Marah boleh, goyang kapal jangan. Nanti tenggelam bareng-bareng.",
+            "Jangan kayak kompor meleduk, mending kayak mesin kapal, panas tapi kerja.",
+            "Dunia emang nyebelin, tapi laut tetep luas buat kita lari."
+        ],
+        Gelisah: [
+            "Lagi overthinking? Ingat Capt, ombak besar pun bakal reda pada waktunya.",
+            "Napas dulu yang dalem. Lautan nggak bakal lari ke mana kok.",
+            "Gelisah itu kayak kapal goyang, pegangan yang kenceng aja, nanti juga stabil.",
+            "Jangan dipikirin semua barengan, nanti kepalamu meledak kayak meriam karatan.",
+            "Tenang, Sylvester. Kapalmu kuat, hatimu juga harus kuat!"
+        ],
+        Sepi: [
+            "Sendirian di tengah laut? Tenang, bintang-bintang selalu nemenin pelayaranmu.",
+            "Sepi itu waktunya pelaut dengerin bisikan ombak. Syahdu banget.",
+            "Nggak ada orang buat diajak ngobrol? Ngobrol aja sama ikan hiu, tapi jangan deket-deket.",
+            "Sepi bukan berarti hilang arah, cuma lagi istirahat dari hiruk-pikuk daratan.",
+            "Sini, Capt. Biar angin laut yang meluk kesepianmu hari ini."
+        ],
+        Bosan: [
+            "Lagi bosen liat air mulu? Coba deh hitung berapa butir garam di laut.",
+            "Bosen itu tandanya kamu butuh hobi baru, mancing keributan misalnya. Eh, jangan!",
+            "Rutinitas emang kayak karang, diem doang. Cari hiburan gih, Capt!",
+            "Jangan mati gaya, tarik jaring atau benerin layar biar nggak gabut.",
+            "Bosan adalah musuh pelaut, tapi kopi hitam adalah senjatanya!"
+        ],
+        Bingung: [
+            "Kabut tebal bukan berarti hilang arah, cuma butuh GPS (Gusti Paring Sabar).",
+            "Jangan pusing, Capt. Laut emang nggak ada garis jalannya.",
+            "Tenang, kabut pasti ilang kalau matahari udah nongol.",
+            "Kalau nggak tau arah pulang, liat bintang atau tanya batin sendiri."
+        ],
+        Sedih: [
+            "Air mata pelaut itu asin, biar nggak ketauan kalau lagi nangis di laut.",
+            "Lagi kangen rumah? Laut emang tempat kerja, tapi rumah tempat pulang.",
+            "Jangan larut dalam sedih, nanti kemasukan garam makin perih.",
+            "Lautan luas aja ada ujungnya, masa sedihmu nggak?"
+        ],
+        Semangat: [
+            "Putih bersih kayak layar baru. Semoga hari ini secerah itu!",
+            "Mulai hari dengan lembaran baru, jangan bawa sampah kemarin.",
+            "Layar putih tandanya siap tempur lawan ombak!",
+            "Tampilan klimis, jiwa optimis. Sylvester siap beraksi!",
+            "Jadilah mercusuar, diem tapi bisa nerangin jalan orang lain."
+        ]
+    };
+
+    window.onload = () => { renderJournal(); journalData.forEach(f => drawOnOcean(f.img, f.x, f.y)); updateHeader(); };
+
+    function getPos(e) { const rect = canvas.getBoundingClientRect(); const clientX = e.touches ? e.touches[0].clientX : e.clientX; const clientY = e.touches ? e.touches[0].clientY : e.clientY; return { x: clientX - rect.left, y: clientY - rect.top }; }
+    canvas.addEventListener('mousedown', (e) => { isDrawing = true; ctx.beginPath(); const pos = getPos(e); ctx.moveTo(pos.x, pos.y); });
+    canvas.addEventListener('mousemove', (e) => { if(!isDrawing) return; e.preventDefault(); const pos = getPos(e); ctx.lineTo(pos.x, pos.y); ctx.stroke(); });
+    window.addEventListener('mouseup', () => isDrawing = false);
+    canvas.addEventListener('touchstart', (e) => { isDrawing = true; ctx.beginPath(); const pos = getPos(e); ctx.moveTo(pos.x, pos.y); });
+    canvas.addEventListener('touchmove', (e) => { if(!isDrawing) return; e.preventDefault(); const pos = getPos(e); ctx.lineTo(pos.x, pos.y); ctx.stroke(); }, {passive: false});
+
+    ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.strokeStyle = currentColor;
+
+    function changeColor(c, emo, btn) {
+        currentColor = c; ctx.strokeStyle = c; currentEmotion = emo;
+        document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+    }
+
+    function clearCanvas() { ctx.clearRect(0, 0, 220, 180); }
+    function prepare() { isReady = true; document.getElementById('plant-btn').innerText = "KETUK AREA LAUT!"; }
+
+    garden.addEventListener('click', (e) => {
+        if(!isReady) return;
+        const rect = garden.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const img = canvas.toDataURL();
+        
+        let startBase = new Date(2026, 3, 1); 
+        let entryDate = new Date(startBase);
+        entryDate.setDate(startBase.getDate() + journalData.length);
+
+        const entry = {
+            img, x, y, emotion: currentEmotion,
+            month: monthNames[entryDate.getMonth()],
+            year: entryDate.getFullYear(),
+            dayNum: entryDate.getDate(),
+            fullDate: entryDate.getDate() + " " + monthNames[entryDate.getMonth()]
+        };
+
+        journalData.push(entry);
+        localStorage.setItem('sylvesterSea_v3', JSON.stringify(journalData));
+        drawOnOcean(img, x, y);
+        showPopInstant(currentEmotion);
+        renderJournal();
+        updateHeader();
+        isReady = false;
+        document.getElementById('plant-btn').innerText = "LEMPARKAN KE LAUT! ⚓";
+        clearCanvas();
+    });
+
+    function showPopInstant(emo) {
+        const list = messageLib[emo] || messageLib['Santai'];
+        document.getElementById('pop-text').innerText = list[Math.floor(Math.random() * list.length)];
+        birdPop.classList.add('show');
+    }
+
+    function closePop() { birdPop.classList.remove('show'); }
+
+    function drawOnOcean(imgSrc, x, y) {
+        const el = document.createElement('img');
+        el.src = imgSrc; el.className = 'planted-item';
+        el.style.left = x + 'px'; el.style.top = y + 'px';
+        garden.appendChild(el);
+    }
+
+    function renderJournal() {
+        const container = document.getElementById('journal-container');
+        container.innerHTML = '';
+        const groups = {};
+        journalData.forEach(item => {
+            const key = item.month + " " + item.year;
+            if(!groups[key]) groups[key] = [];
+            groups[key].push(item);
+        });
+
+        Object.keys(groups).forEach(monthKey => {
+            const items = groups[monthKey];
+            const counts = {};
+            items.forEach(it => { counts[it.emotion] = (counts[it.emotion] || 0) + 1; });
+            
+            let maxEmo = 'Santai', maxVal = -1;
+            let summaryHtml = "";
+            for (const emo in counts) {
+                summaryHtml += `<span class="stat-line">${emo}: ${counts[emo]}</span>`;
+                if(counts[emo] > maxVal) { maxVal = counts[emo]; maxEmo = emo; }
+            }
+
+            const list = messageLib[maxEmo] || messageLib['Santai'];
+            const monthlyMsg = list[Math.floor(Math.random() * list.length)];
+
+            const section = document.createElement('div');
+            section.className = 'month-section';
+            section.innerHTML = `
+                <div class="month-header">
+                    <div class="month-title">LOG: ${monthKey}</div>
+                    <div style="font-size: 11px; color: var(--navy); font-weight:700;">${items.length} LOG</div>
+                </div>
+                <div class="stats-box">
+                    ${summaryHtml}
+                    <div class="stat-msg">Petuah Dominan ${maxEmo}: <br>"${monthlyMsg}"</div>
+                </div>
+                <div class="flower-grid">${items.map(it => `<div class="flower-card"><img src="${it.img}"><div style="font-size:9px;color:var(--navy);font-weight:bold;">HARI ${it.dayNum}</div></div>`).join('')}</div>`;
+            container.prepend(section);
+        });
+    }
+
+    function updateHeader() {
+        if(journalData.length > 0) {
+            let last = journalData[journalData.length - 1];
+            document.getElementById('header-status').innerText = "Log Terakhir: " + last.fullDate;
+        }
+    }
+</script>
+</body>
+</html>
